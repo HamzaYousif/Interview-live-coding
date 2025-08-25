@@ -1,0 +1,49 @@
+.tasks__filters__container {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    justify-content: flex-start;
+    align-self: start;
+}
+
+.tasks__filter__button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    padding: 12px 0;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.tasks__filter__button:hover {
+    background-color: #e2e6ea;
+    border-color: #cfd3d7;
+}
+
+.tasks__filter__button--active {
+    background-color: #0d6efd;
+    color: #fff;
+    border-color: #0d6efd;
+}
+
+.tasks__filter__button--active:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #fff;
+}
+
+.tasks__filter__name {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.tasks__filter__count {
+    font-size: 16px;
+    font-weight: 600;
+}
