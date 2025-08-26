@@ -1,15 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "../utils";
+import { BASE_URL } from "../constants";
 
-export const useDeleteTask = (taskId) => {
+export const useDeleteTask = () => {
   return useMutation({
     mutationKey: ["tasks"],
-    mutationFn: async () => {
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-        return `Task with ID: ${taskId} was deleted successfully`;
-      } catch (error) {
-        throw new Error(error.message);
-      }
-    },
+    mutationFn: (taskId) =>
+      apiRequest(`${BASE_URL}${taskId}/`, {
+        method: "DELETE",
+      }),
   });
 };

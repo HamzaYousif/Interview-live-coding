@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
-import { addTask, deleteTask, fetchTasks, updateTask } from "./service/todo";
 import TaskSummaryCards from "./components/summary-cards/TaskSummaryCards";
 import NewTask from "./components/new-task/NewTask";
 import TasksFilters from "./components/tasks-filters/TasksFilters";
 import TasksList from "./components/tasks-list/TasksList";
 import DeleteDialog from "./components/delete-dialog/DeleteDialog";
 import LoadingSpinner from "./components/loading-spinner/LoadingSpinner";
-import { useTasks } from "./hooks/get-tasks";
-import { useAddTask } from "./hooks/add-task";
-import { useUpdateTask } from "./hooks/update-task";
-import { useDeleteTask } from "./hooks/delete-task";
+import { useGetTasks, useAddTask, useDeleteTask, useUpdateTask } from "./hooks";
 import { toast } from "react-hot-toast";
 
 function App() {
@@ -25,28 +21,17 @@ function App() {
     data: tasks,
     isLoading: isTasksLoading,
     error: tasksError,
-  } = useTasks();
+  } = useGetTasks();
 
-  const {
-    mutate: mutateAddTask,
-    isPending: addTaskPending,
-    error: addTaskError,
-  } = useAddTask();
+  const { mutate: mutateAddTask, isPending: addTaskPending } = useAddTask();
 
-  const {
-    mutate: mutateUpdateTask,
-    isPending: updateTaskPending,
-    error: updateTaskError,
-  } = useUpdateTask();
+  const { mutate: mutateUpdateTask, isPending: updateTaskPending } =
+    useUpdateTask();
 
-  const {
-    mutate: mutateDeleteTask,
-    isPending: deleteTaskPending,
-    error: deleteTaskError,
-  } = useDeleteTask();
+  const { mutate: mutateDeleteTask } = useDeleteTask();
 
   useEffect(() => {
-    setTasksList(tasks || []);
+    setTasksList(tasks?.todos || []);
   }, [tasks]);
 
   const categorizedList = useMemo(() => {
@@ -62,31 +47,39 @@ function App() {
   }, [tasksList]);
 
   const filteredList = useMemo(() => {
-    if (activeFilter === "Total") return tasksList;
-    if (activeFilter === "Active")
-      return [...tasksList].filter((task) => !task.completed);
-    if (activeFilter === "Completed")
-      return [...tasksList].filter((task) => task.completed);
+    switch (activeFilter) {
+      case "Active":
+        return tasksList.filter((task) => !task.completed);
+      case "Completed":
+        return tasksList.filter((task) => task.completed);
+      default:
+        return tasksList;
+    }
   }, [tasksList, activeFilter]);
 
   const handleAddTask = (newTask) => {
-    const now = new Date();
-    const created_at = now.toISOString().replace("Z", "") + "000Z";
-    newTask.id = now.getTime();
-    newTask.created_at = created_at;
-    setTasksList((prev) => [...prev, newTask]);
-    mutateAddTask(newTask, {
-      onSuccess: () => {
+    const tempTask = { ...newTask, id: Date.now() }; // temporary ID for optimistic update
+    const previousTasks = [...tasksList];
+
+    setTasksList((prev) => [...prev, tempTask]);
+
+    mutateAddTask(newTask.title, {
+      onSuccess: (taskFromServer) => {
         toast.success("Task added successfully!");
+        setTasksList((prev) =>
+          prev.map((t) => (t.id === tempTask.id ? taskFromServer : t))
+        );
       },
       onError: (error) => {
         toast.error(`Failed to add task: ${error.message}`);
-        setTasksList((prev) => prev.filter((task) => task.id !== newTask.id));
+        setTasksList(previousTasks);
       },
     });
   };
 
   const handleUpdateTask = async (updatedTask) => {
+    const previousTasks = [...tasksList];
+
     setTasksList((prev) =>
       prev.map((prevTask) => {
         if (prevTask.id === updatedTask.id)
@@ -94,18 +87,24 @@ function App() {
         else return prevTask;
       })
     );
+
     mutateUpdateTask(updatedTask, {
-      onSuccess: () => {
+      onSuccess: (taskFromServer) => {
         toast.success("Task updated successfully!");
+        setTasksList((prev) =>
+          prev.map((t) => (t.id === taskFromServer.id ? taskFromServer : t))
+        );
       },
       onError: (error) => {
         toast.error(`Failed to update task: ${error.message}`);
-        //  Revert the optimistic update
+        setTasksList(previousTasks);
       },
     });
   };
 
   const handleDeleteTask = async () => {
+    const previousTasks = [...tasksList];
+
     const taskId = deleteDialogInfo.task?.id;
     setDeleteDialogInfo({
       isDialogOpen: false,
@@ -114,26 +113,24 @@ function App() {
     setTasksList((prev) => prev.filter((prevTask) => prevTask.id !== taskId));
     mutateDeleteTask(taskId, {
       onSuccess: () => {
-        toast.success("Task updated successfully!");
+        toast.success("Task deleted successfully!");
       },
       onError: (error) => {
         toast.error(`Failed to delete task: ${error.message}`);
-        //  Revert the optimistic update
+        setTasksList(previousTasks);
       },
     });
   };
-
-  const dataFetchedSuccessfully = !tasksError && !isTasksLoading;
 
   return (
     <div className="todo__container">
       {isTasksLoading && (
         <div className="spinner__container">
           <LoadingSpinner size="xlarge" />
+          <p className="spinner__text">Fetching your tasks, please wait...</p>
         </div>
       )}
-      {tasksError && <p className="todo__error">{tasksError.message}</p>}
-      {dataFetchedSuccessfully && (
+      {!isTasksLoading && (
         <>
           <header className="todo__header">
             <p className="todo__title">TODO LIST</p>
@@ -155,6 +152,7 @@ function App() {
               handleUpdateTask={handleUpdateTask}
               setDeleteDialogInfo={setDeleteDialogInfo}
               updateTaskPending={updateTaskPending}
+              tasksError={tasksError}
             />
             <DeleteDialog
               isOpen={deleteDialogInfo.isDialogOpen}

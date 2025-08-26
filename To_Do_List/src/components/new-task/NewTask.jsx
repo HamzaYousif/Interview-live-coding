@@ -32,6 +32,11 @@ const NewTask = ({ handleAddTask, addTaskPending }) => {
             setInputError("");
             setTodoTitle(e.target.value);
           }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleSubmitTask();
+            }
+          }}
           disabled={addTaskPending}
         />
         {inputError && <span className="add__task__error">{inputError}</span>}
