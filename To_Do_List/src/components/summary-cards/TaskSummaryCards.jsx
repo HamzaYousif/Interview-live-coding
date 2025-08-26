@@ -1,22 +1,10 @@
-import React, { useMemo } from "react";
+import React from "react";
 import "./TaskSummaryCards.css";
 import TotalIcon from "../../assets/TotalIcon";
 import CompletedIcon from "../../assets/CompletedIcon";
 import ActiveIcon from "../../assets/ActiveIcon";
 
-const Card = ({ tasksList }) => {
-  const cardsData = useMemo(() => {
-    const total = tasksList?.length || 0;
-    const completed = tasksList?.filter((task) => task.completed).length || 0;
-    const active = total - completed;
-
-    return [
-      { name: "Total", count: total, icon: "total" },
-      { name: "Completed", count: completed, icon: "completed" },
-      { name: "Active", count: active, icon: "active" },
-    ];
-  }, [tasksList]);
-
+const Card = ({ categorizedList }) => {
   const renderIcon = (type) => {
     switch (type) {
       case "total":
@@ -32,7 +20,7 @@ const Card = ({ tasksList }) => {
 
   return (
     <div className="summary__cards__container">
-      {cardsData.map((card) => (
+      {categorizedList.map((card) => (
         <div key={card.name} className="summary__card">
           <div className="summary__card__info">
             <p className="summary__card__name">{card.name}</p>

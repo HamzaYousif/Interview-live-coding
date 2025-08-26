@@ -1,16 +1,17 @@
 import React, { useState } from "react";
 import "./NewTask.css";
 import PlusIcon from "../../assets/PlusIcon";
+import LoadingSpinner from "../loading-spinner/LoadingSpinner";
 
-const NewTask = ({ handleAddTask }) => {
+const NewTask = ({ handleAddTask, addTaskPending }) => {
   const [todoTitle, setTodoTitle] = useState("");
   const [inputError, setInputError] = useState("");
 
   const handleSubmitTask = () => {
     if (todoTitle.length === 0) {
       setInputError("Todo title cannot be empty");
-    } else if (todoTitle.length > 30) {
-      setInputError("Todo title cannot exceed 30 characters");
+    } else if (todoTitle.length > 70) {
+      setInputError("Todo title cannot exceed 70 characters");
     } else {
       handleAddTask({
         title: todoTitle,
@@ -31,12 +32,17 @@ const NewTask = ({ handleAddTask }) => {
             setInputError("");
             setTodoTitle(e.target.value);
           }}
+          disabled={addTaskPending}
         />
         {inputError && <span className="add__task__error">{inputError}</span>}
       </div>
 
-      <button className="add__task__button" onClick={handleSubmitTask}>
-        <PlusIcon />
+      <button
+        className="add__task__button"
+        onClick={handleSubmitTask}
+        disabled={addTaskPending}
+      >
+        {addTaskPending ? <LoadingSpinner size="small" /> : <PlusIcon />}
         Add Todo
       </button>
     </div>

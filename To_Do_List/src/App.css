@@ -1,12 +1,20 @@
 .todo__container {
     max-width: 600px;
-    margin: 40px auto 0 auto;
+    margin: 40px auto 40px auto;
     padding: 16px;
     font-family: Arial, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
+    height: calc(100% - 112px);
+}
+
+.spinner__container {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .todo__loading,
