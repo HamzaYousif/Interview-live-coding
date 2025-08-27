@@ -63,7 +63,7 @@ function App() {
     const tempTask = { ...newTask, id: now.getTime(), created_at }; // temporary ID for optimistic update
     const previousTasks = [...tasksList];
 
-    setTasksList((prev) => [...prev, tempTask]);
+    setTasksList((prev) => [tempTask, ...prev]);
 
     mutateAddTask(newTask.title, {
       onSuccess: (taskFromServer) => {
