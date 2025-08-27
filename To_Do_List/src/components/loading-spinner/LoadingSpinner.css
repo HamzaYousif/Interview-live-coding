@@ -58,18 +58,6 @@
     color: #154D71;
 }
 
-.spinner__white {
-    color: white;
-}
-
-.spinner__gray {
-    color: #6b7280;
-}
-
-.spinner__danger {
-    color: #ef4444;
-}
-
 /* Animation */
 @keyframes spin {
     0% {

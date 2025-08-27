@@ -58,7 +58,9 @@ function App() {
   }, [tasksList, activeFilter]);
 
   const handleAddTask = (newTask) => {
-    const tempTask = { ...newTask, id: Date.now() }; // temporary ID for optimistic update
+    const now = new Date();
+    const created_at = now.toISOString().replace("Z", "") + "000Z";
+    const tempTask = { ...newTask, id: now.getTime(), created_at }; // temporary ID for optimistic update
     const previousTasks = [...tasksList];
 
     setTasksList((prev) => [...prev, tempTask]);

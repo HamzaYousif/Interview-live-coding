@@ -26,7 +26,7 @@ const NewTask = ({ handleAddTask, addTaskPending }) => {
         <input
           className="add__task__input"
           type="text"
-          placeholder="Enter a todo..."
+          placeholder="Add something to your list..."
           value={todoTitle}
           onChange={(e) => {
             setInputError("");
